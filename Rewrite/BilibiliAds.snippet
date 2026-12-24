@@ -1,0 +1,31 @@
+#!name=哔哩哔哩去广告整合版
+#!desc=合并 Belcheck 与墨鱼系 B 站规则中仍适用的广告清理逻辑；处理相关推荐广告卡、暂停/结束页广告、开屏及首页信息流广告，不重写评论、弹幕或视频详情
+#!author=ddddsj1321918923（基于 Belcheck、ddgksf2013 等来源整合）
+#!homepage=https://github.com/ddddsj1321918923/bilibili-ads
+#!date=2026-12-24
+#!version=1.0.0
+
+hostname = app.bilibili.com, grpc.biliapi.net, api.bilibili.com, api.live.bilibili.com
+
+# ===== gRPC：视频相关推荐、暂停弹窗、结束页与 TFInfo =====
+^https?:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.app\.viewunite\.v1\.View\/AIRelateAsync(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.app\.viewunite\.v1\.View\/(?:PlayPause|ViewEndPage)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.app\.view\.v1\.View\/TFInfo(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+
+# ===== JSON：开屏、首页推荐、竖屏 Story =====
+^https?:\/\/app\.bilibili\.com\/x\/v2\/splash\/list(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/splash\/show(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/feed\/index(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/feed\/index\/story(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+
+# ===== JSON：番剧/影视相关推荐、直播间商品与轮播 =====
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/app\/related\/recommend(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/e-commerce-interface\/v\d+\/ecommerce-user\/get_shopping_info(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByRoom(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds.js
+
+# ===== 明确的推广/广告辅助接口（旧版墨鱼完整规则保留项，未改动评论接口） =====
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/player\/cards(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/player\/ogv\/cards(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/x\/vip\/ads\/material\/report(?:\?|$) url reject-dict
