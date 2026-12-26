@@ -1,0 +1,44 @@
+#!name=哔哩哔哩去广告整合 v2 评论兼容诊断版
+#!desc=仅解密 app 域名，用于排查 grpc 域名 MITM 导致的 EOF；部分广告可能恢复
+#!author=ddddsj1321918923（参考 Belcheck、ddgksf2013、Biliverse）
+#!homepage=https://github.com/ddddsj1321918923/bilibili-ads
+#!date=2026-12-26
+#!version=2.0.0-beta.1
+
+hostname = app.bilibili.com, api.bilibili.com, api.live.bilibili.com, manga.bilibili.com
+
+# 视频详情：精确匹配；失败的 gRPC 响应保持原样
+^https?:\/\/app\.bilibili\.com\/bilibili\.app\.viewunite\.v1\.View\/(?:View|AIRelateAsync|RelatesFeed|PlayPause|ViewEndPage)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+# 默认搜索词：仅对已成功且格式正确的回复清空
+^https?:\/\/app\.bilibili\.com\/bilibili\.app\.interface\.v1\.Search\/DefaultWords(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+# JSON 向下兼容旧版视频详情
+^https?:\/\/app\.bilibili\.com\/x\/v2\/view(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+
+# 首页、开屏、Story
+^https?:\/\/app\.bilibili\.com\/x\/v2\/splash\/(?:list|show)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/feed\/index(?:\/(?:relate\/)?story)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+
+# 墨鱼风格界面净化（兼容实际抓包的 /tab/v2）
+^https?:\/\/app\.bilibili\.com\/x\/resource\/show\/tab(?:\/v2)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/account\/mine(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/app\.bilibili\.com\/x\/resource\/top\/activity(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/search\/square(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/app\.bilibili\.com\/x\/v\d\/search\/defaultwords(?:\?|$) url reject-dict
+
+# PGC 和直播界面
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/app\/related\/recommend(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/api\.bilibili\.com\/pgc\/page\/(?:bangumi|cinema\/tab)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/e-commerce-interface\/v\d+\/ecommerce-user\/get_shopping_info(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByRoom(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAdsV2.js
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/player\/(?:ogv\/)?cards(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/x\/vip\/ads\/material\/report(?:\?|$) url reject-dict
+^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Comic\/(?:Flash|ListFlash|GetActivityTab)(?:\?|$) url reject-dict
+
+# 动态与搜索：仅 app 主机，固定 Biliverse v0.7.5，避免处理抓包中 grpc 主机的 EOF
+^https?:\/\/app\.bilibili\.com\/bilibili\.app\.dynamic\.v2\.Dynamic\/Dyn(?:All|Video)(?:\?|$) url script-response-body https://github.com/Biliverse/ADBlock/releases/download/v0.7.5/response.bundle.js
+^https?:\/\/app\.bilibili\.com\/bilibili\.polymer\.app\.search\.v1\.Search\/SearchAll(?:\?|$) url script-response-body https://github.com/Biliverse/ADBlock/releases/download/v0.7.5/response.bundle.js
+
+# 不匹配任何 Reply/MainList、DetailList、ReplyInfo 或 SubjectDescription。
+# 不改播放地址、普通弹幕、青少年模式、账号 VIP/会员状态。
