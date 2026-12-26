@@ -1,0 +1,33 @@
+#!name=哔哩哔哩·墨鱼双规则整合（评论优先）
+#!desc=基于墨鱼 Lite 与完整版历史规则的独立 JSON 净化；只匹配明确广告和界面接口，不重写 gRPC、评论、弹幕或播放地址
+#!author=ddgksf2013（功能参考）；ddddsj1321918923（独立整合）
+#!homepage=https://github.com/ddddsj1321918923/bilibili-ads
+#!date=2026-12-26
+#!version=1.0.0-test
+
+hostname = app.bilibili.com, api.bilibili.com, api.live.bilibili.com, manga.bilibili.com
+
+# Lite/完整版共有：开屏、首页、Story
+^https?:\/\/app\.bilibili\.com\/x\/v2\/splash\/(?:list|show)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/feed\/index(?:\/story)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+
+# 墨鱼风格导航、个人中心、活动入口、搜索广场
+^https?:\/\/app\.bilibili\.com\/x\/resource\/show\/tab(?:\/v2)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/account\/mine(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/app\.bilibili\.com\/x\/resource\/top\/activity(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/app\.bilibili\.com\/x\/v2\/search\/square(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/app\.bilibili\.com\/x\/v\d\/search\/defaultwords(?:\?|$) url reject-dict
+
+# 完整版：番剧/影视及直播商品推广
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/app\/related\/recommend(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/api\.bilibili\.com\/pgc\/page\/(?:bangumi|cinema\/tab)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/e-commerce-interface\/v\d+\/ecommerce-user\/get_shopping_info(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByRoom(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BilibiliAds-Moyu.js
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/player\/(?:ogv\/)?cards(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/x\/vip\/ads\/material\/report(?:\?|$) url reject-dict
+^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Comic\/(?:Flash|ListFlash|GetActivityTab)(?:\?|$) url reject-dict
+
+# 保守策略：没有 gRPC 规则，没有 grpc.biliapi.net MITM 主机；
+# 不改账号权限、会员身份、青少年模式或评论接口。
