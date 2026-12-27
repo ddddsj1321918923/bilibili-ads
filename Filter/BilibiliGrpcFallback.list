@@ -1,0 +1,4 @@
+# Bilibili video ad testing: OPTIONAL, use only if app fallback is required.
+# Blocking this host can affect all Bilibili gRPC traffic, including comments.
+# Disable immediately if comments, playback or app initialization regress.
+host, grpc.biliapi.net, reject

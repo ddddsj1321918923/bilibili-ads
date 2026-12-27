@@ -1,0 +1,15 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const p = require('node:path');
+const root = p.join(__dirname, '..');
+const read = (file) => fs.readFileSync(p.join(root,file), 'utf8');
+const base = read('Rewrite/BilibiliAds-Moyu.snippet');
+const snip = read('Rewrite/BilibiliAds-Moyu-Video.snippet');
+const lines = s => s.split(/\r?\n/).filter(x=>x.startsWith('^'));
+const rules = lines(snip).map(x=>[new RegExp(x.split(' url ')[0]), x.split(' url ')[1]]);
+const match = u => rules.filter(([re])=>re.test(u)).map(x=>x[1]);
+test('original JSON rules unchanged',()=>{for(const x of lines(base)) assert.ok(lines(snip).includes(x),x);assert.equal(lines(snip).length,lines(base).length+3);});
+test('precise targeting and aliases',()=>{for(const h of ['app.bilibili.com','app.biliapi.net','app.biliapi.com']){for(const m of ['View','AIRelateAsync','RelatesFeed','ViewProgress'])assert.deepEqual(match('https://'+h+'/bilibili.app.viewunite.v1.View/'+m),['script-response-body https://github.com/Biliverse/ADBlock/releases/download/v0.7.5/response.bundle.js']);assert.match(match('https://'+h+'/bilibili.app.viewunite.v1.View/PlayPause')[0],/^echo-response application\/grpc/);for(const m of ['View','RelatesFeed','PlayerRelates','ViewProgress'])assert.equal(match('https://'+h+'/bilibili.app.view.v1.View/'+m).length,1);}});
+test('comments, danmaku and playback excluded',()=>{for(const h of ['app.bilibili.com','app.biliapi.net','app.biliapi.com','grpc.biliapi.net']){for(const r of ['bilibili.main.community.reply.v1.Reply/MainList','bilibili.main.community.reply.v1.Reply/DetailList','bilibili.main.community.reply.v1.Reply/ReplyInfo','bilibili.main.community.reply.v2.Reply/SubjectDescription','bilibili.community.service.dm.v1.DM/DmView','bilibili.app.playerunite.v1.Player/PlayViewUnite','bilibili.app.playurl.v1.PlayURL/PlayView','bilibili.app.viewunite.v1.View/PlayPauseOther'])assert.equal(match('https://'+h+'/'+r).length,0);};assert.equal(match('https://grpc.biliapi.net/bilibili.app.viewunite.v1.View/PlayPause').length,0);assert.ok(!snip.split(/\r?\n/).find(x=>x.startsWith('hostname =')).includes('grpc.biliapi.net'));});
+test('empty success frame and optional exact reject',()=>{assert.deepEqual(fs.readFileSync(p.join(root,'Assets/BilibiliEmpty.grpc')),Buffer.alloc(5));assert.equal(read('Filter/BilibiliGrpcFallback.list').split(/\r?\n/).filter(x=>x&&!x.startsWith('#')).join('\n'),'host, grpc.biliapi.net, reject');assert.ok(!/Belcheck/i.test(snip));});
