@@ -1,0 +1,35 @@
+#!name=B站助手 1.3 · 推荐筛选与界面自定义
+#!desc=我的 → 更多服务 → B站助手。支持本机设置和命中记录，评论接口不重写。
+#!author=ddddsj1321918923
+#!homepage=https://github.com/ddddsj1321918923/bilibili-ads/blob/main/README-Assistant13.md
+#!date=2027-01-02
+#!version=1.3.0
+hostname = app.bilibili.com, app.biliapi.net, app.biliapi.com, api.bilibili.com, api.live.bilibili.com, manga.bilibili.com
+
+# 只在本机响应的设置页和配置接口
+^https:\/\/app\.bilibili\.com\/qx-bili-assistant\/?(?:\?|$) url script-echo-response https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13Panel.js
+^https:\/\/app\.bilibili\.com\/qx-bili-assistant\/local(?:\?|$) url script-analyze-echo-response https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13Panel.js
+
+# 延续上一版的 UI、开屏、搜索、直播、番剧和漫画规则，增加 iPad 与备用接口
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/v2\/splash\/(?:list|show)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/v2\/feed\/index(?:\/(?:relate\/)?story(?:\/cart)?)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/resource\/show\/tab(?:\/v2)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/v2\/account\/mine(?:\/ipad)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/resource\/top\/activity(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/v2\/search\/square(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/v\d\/search\/defaultwords(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/app\/related\/recommend(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/api\.bilibili\.com\/pgc\/page\/(?:bangumi|cinema\/tab)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/e-commerce-interface\/v\d+\/ecommerce-user\/get_shopping_info(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByRoom(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+^https?:\/\/api\.bilibili\.com\/pgc\/season\/player\/(?:ogv\/)?cards(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive(?:\?|$) url reject-dict
+^https?:\/\/api\.bilibili\.com\/x\/vip\/ads\/material\/report(?:\?|$) url reject-dict
+^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Comic\/(?:Flash|ListFlash|GetActivityTab)(?:\?|$) url reject-dict
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/x\/v2\/view(?:\/relates)?(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13UI.js
+
+# 只处理视频页。保留原版暂停空帧策略，增加本机命中计数
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/bilibili\.app\.viewunite\.v1\.View\/PlayPause(?:\?|$) url script-echo-response https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13Video.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/bilibili\.app\.viewunite\.v1\.View\/(?:View|AIRelateAsync|RelatesFeed|ViewProgress)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13Video.js
+^https?:\/\/(?:app\.bilibili\.com|app\.biliapi\.net|app\.biliapi\.com)\/bilibili\.app\.view\.v1\.View\/(?:View|RelatesFeed|PlayerRelates|ViewProgress)(?:\?|$) url script-response-body https://raw.githubusercontent.com/ddddsj1321918923/bilibili-ads/main/Scripts/BiliAssistant13Video.js
